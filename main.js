@@ -1,115 +1,216 @@
 import * as T from 'three'
-const $=s=>document.querySelector(s), el=(s,t,f,p)=>{let a=document.createElement(s);a.textContent=t;a.onclick=f;p.append(a);return a}
-const labs=[
-['컴퓨터구조','COMPUTER ARCHITECTURE','CPU 명령어 사이클','레지스터 R1에 값을 더하는 명령어를 따라가며 CPU가 일하는 순서를 살펴보세요.','더할 값',[3,7,12],['RAM','제어 장치','ALU','레지스터'],v=>[
-['인출','메모리에서 명령어 읽기','프로그램 카운터(PC)가 가리키는 주소 100에서 ADDI 명령어를 읽어 명령어 레지스터(IR)에 넣습니다. 이 예제의 명령어는 4바이트라 PC는 104가 됩니다.',[0,1]],
-['해독','명령어의 의미 파악하기','제어 장치가 ADDI를 해독합니다. R1에서 5를 읽고 명령어에 들어 있는 상수 '+v+'와 함께 산술 논리 장치(ALU)로 보낼 준비를 합니다.',[3,1]],
-['실행','ALU에서 덧셈하기','ALU가 두 입력을 더해 '+(5+v)+'을 만듭니다. 결과를 R1에 쓰기 전이라 R1에는 아직 5가 남아 있습니다.',[1,2]],
-['저장','결과를 R1에 쓰기','ALU의 결과를 목적지 레지스터 R1에 씁니다. 다음 명령어는 갱신된 값을 사용할 수 있습니다.',[2,3]]
-].map((r,i)=>[...r,{'PC':104,'IR':'ADDI R1, R1, '+v,'ALU 결과':i>=2?5+v:'—',R1:i===3?5+v:5}]),'연산 결과가 R1에 반영되는 단계는?',['해독','실행','저장'],2,'실행 단계에서 ALU가 결과를 만들고 저장 단계에서 R1에 씁니다.'],
-['운영체제','OPERATING SYSTEMS','라운드 로빈 스케줄링','동시에 도착한 두 프로세스가 CPU를 번갈아 씁니다. 시간 할당량을 바꿔 실행 순서를 비교해 보세요.','시간 할당량',[2,3,4],['P1','준비 큐','CPU','P2'],v=>{
-let a=[5,3],t=0,q=[0,1],rows=[]
-while(q.length){let j=q.shift(),n='P'+(j+1),d=Math.min(a[j],v),s=t;t+=d;a[j]-=d;if(a[j])q.push(j)
-rows.push([n+' · '+d+'ms',n+' 실행 ('+s+'–'+t+' ms)','준비 큐 맨 앞의 '+n+'이 CPU를 '+d+'ms 사용합니다. '+(a[j]?'할당량을 다 써서 큐의 맨 뒤로 돌아갑니다.':'필요한 작업을 마치고 종료합니다.')+(q.length?' 다음은 P'+(q[0]+1)+'입니다.':' 모든 작업이 끝났습니다.'),[j?3:0,1,2],{'경과 시간':t+' ms','P1 남은 시간':a[0]+' ms','P2 남은 시간':a[1]+' ms','실행 후 준비 큐':q.map(x=>'P'+(x+1)).join(' → ')||'—'}])}return rows},'할당량이 2ms일 때 5ms가 필요한 P1은 몇 번 CPU를 받을까요?',['2번','3번','5번'],1,'2ms, 2ms, 1ms로 나누어 총 세 번 실행됩니다. 문맥 교환 시간은 생략했습니다.'],
-['네트워크','COMPUTER NETWORKS','IP 패킷의 여정','클라이언트가 보낸 패킷이 두 라우터를 거쳐 서버에 도달할 수 있을까요? 초기 TTL을 바꿔 보세요.','초기 TTL',[3,2,1],['클라이언트','라우터 A','라우터 B','서버'],v=>{
-let r=[],ttl=v
-function add(name,title,text,path,status){r.push([name,title,text,path,{'출발지 IP':'192.0.2.1','목적지 IP':'198.51.100.8','TTL':ttl,'상태':status}])}
-add('송신','IP 패킷 만들기','클라이언트는 목적지가 다른 네트워크에 있어 기본 게이트웨이인 라우터 A로 패킷을 보냅니다. TTL은 패킷이 무한히 순환하는 것을 막습니다.',[0,1],'전송 중')
-for(let i=1;i<=2;i++){ttl--;let n='라우터 '+(i===1?'A':'B');add(n,n+'에서 '+(ttl?'전달':'폐기'),ttl?'라우터는 목적지 IP로 다음 경로를 찾고 TTL을 1 줄여 전달합니다. 이 예제에서는 주소 변환이 없어 출발지와 목적지 IP가 유지됩니다.':'TTL이 0이 되어 패킷을 폐기합니다. 일반적으로 송신자에게 ICMP 시간 초과 메시지를 보냅니다. 초기 TTL을 높여 다시 시도해 보세요.',ttl?[i,i+1]:[i],ttl?'전송 중':'폐기');if(!ttl)return r}
-add('수신','서버에 도착','서버는 자신의 IP로 온 패킷을 받아 상위 계층으로 넘깁니다. 목적지에서는 다른 곳으로 전달하지 않으므로 TTL을 더 줄이지 않습니다.',[3],'수신 완료');return r},'두 라우터를 통과하려면 최소 초기 TTL은?',['3','2','1'],0,'라우터마다 1씩 줄고 0이 되면 폐기되므로 최소 3이 필요합니다.']]
-let id=0,k=0,rows,timer,done=[]
-try{done=JSON.parse(localStorage.csLabDone||'[]')}catch{}
-const canvas=$('canvas'),view=$('article'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,100)
-renderer.setPixelRatio(Math.min(devicePixelRatio,2))
-scene.add(new T.HemisphereLight(0xdfefff,0x59709c,1.8))
-let sun=new T.DirectionalLight(0xffffff,2.3);sun.position.set(3,8,4);scene.add(sun)
-let cube=new T.BoxGeometry(),mats={},colors=['#70aaff','#52edda','#b497ff','#ffc477'],nodes=[],tags=[],tracks=[]
-function box(parent,x,y,z,w,h,d,c,lit=false){let key=c+lit,m=mats[key]??=lit?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,metalness:.23,roughness:.45}),b=new T.Mesh(cube,m);b.scale.set(w,h,d);b.position.set(x,y,z);parent.add(b);return b}
-box(scene,0,-.32,0,11,.56,7,0x122c45)
-box(scene,0,-.09,0,11.04,.05,7.04,0x39799a)
-for(let s of [-1,1])for(let i=0;i<40;i++)box(scene,i*.26-5.07,.003,s*3.28,.14,.02,.31,0xb39154)
-for(let i=0;i<4;i++){
-let g=new T.Group(),c=colors[i];scene.add(g);nodes.push(g);g.position.set(i<2?-2.65:2.65,0,i===0||i===3?-1.68:1.68)
-tags.push(el('button','',()=>{let index=rows.findIndex(r=>r[3].includes(i));if(index>=0)go(index)},view));tags[i].className='tag'
-for(let s of [-1,1])for(let j=-5;j<=5;j++){
-box(g,j*.21,.15,s*.99,.105,.13,.42,0xcead73)
-box(g,s*1.49,.15,j*.15,.36,.13,.08,0xd3b47a)}
-box(g,0,.29,0,2.9,.47,1.9,0x0b1325)
-box(g,0,.55,0,2.76,.09,1.76,c,true)
-box(g,0,.65,0,2.68,.14,1.68,0x213452)
-for(let j=0;j<4;j++)for(let l=0;l<3;l++)box(g,(j-1.5)*.57,.74,(l-1)*.45,.51,.06,.38,c)
-for(let j=-3;j<=3;j++){
-box(scene,g.position.x+j*.19,.02,0,.04,.03,1.65,0x44728a)
-box(scene,0,.02,g.position.z+j*.16,2.48,.03,.04,0x44728a)}
+const $=s=>document.querySelector(s),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,160),renderer=new T.WebGLRenderer({canvas:$('canvas'),antialias:true})
+renderer.setPixelRatio(Math.min(2,devicePixelRatio))
+scene.background=new T.Color(0x091425)
+scene.add(new T.HemisphereLight(0xe2f5ff,0x6572a0,1.85))
+let sun=new T.DirectionalLight(0xfff3df,2.15);sun.position.set(-6,16,8);scene.add(sun)
+const cube=new T.BoxGeometry(),mat=new Map(),dark=0x13263c,metal=0x405779,white=0xe0eeff,mint='#60ffdb',blue='#6fbfff',purple='#bc9aff',gold='#ffbd60',pink='#ff8da6'
+function group(parent,x=0,y=0,z=0){let g=new T.Group();parent.add(g);g.position.set(x,y,z);return g}
+function box(g,x,y,z,w,h,d,c,glow=false){
+let key=c+':'+glow
+if(!mat.has(key))mat.set(key,glow?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:.7}))
+let o=new T.Mesh(cube,mat.get(key));g.add(o);o.scale.set(w,h,d);o.position.set(x,y,z);return o}
+function floor(x,z,w,d,c,y=.02){return box(scene,x,y,z,w,.018,d,c,true)}
+let seed=42
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+for(let x=-32;x<=32;x++){floor(x,0,.014,64,0x16283e,-.95);floor(0,x,64,.014,0x16283e,-.95)}
+box(scene,0,-.47,0,29,.9,18,0x122c44)
+box(scene,0,-.24,0,29.04,.07,18.04,0x308894,true)
+for(let i=-14;i<=14;i++)floor(i,0,.015,18,0x1e3c54)
+for(let i=-9;i<=9;i++)floor(0,i,29,.015,0x1e3c54)
+for(let i=0;i<100;i++){
+let x=Math.floor(rand()*26)-13,z=Math.floor(rand()*16)-8
+floor(x+.5,z+.15,1,.036,0x285066);floor(x,z+.35,.036,.44,0x285066);floor(x,z+.56,.12,.12,0x35718a)}
+for(let s of [-1,1]){
+for(let j=-13;j<=13;j++)box(scene,j,.04,s*8.75,.53,.06,.44,0xbb9757)
+for(let j=-8;j<=8;j++)box(scene,s*14.18,.05,j,.4,.08,.48,0x478998)}
+const stations=[
+['내 컴퓨터',-2,-4.9,5.1,mint,'입출력','키보드 입력을 받은 브라우저가 서버에 짧은 메시지를 보냅니다. 응답이 돌아오면 화면의 아이콘이 바뀝니다.','스페이스바로 통신을 시작하거나 멈춰 보세요.'],
+['운영체제',-8,-3,2.4,purple,'프로세스 관리','운영체제는 실행할 스레드를 고르고 CPU를 배정합니다. 네트워크 응답을 기다리는 스레드는 잠들고 그동안 다른 작업이 CPU를 씁니다.','블로킹 소켓을 사용하는 예시입니다. 응답이 도착하면 대기 중인 스레드가 다시 실행 가능한 상태가 됩니다.'],
+['CPU',-8,3.2,1.9,gold,'컴퓨터구조','CPU는 명령어를 가져와 해독하고 실행합니다. 여기서는 메모리에서 읽은 문자 A의 코드 65에 1을 더해 B를 만듭니다.','레지스터는 CPU 안의 작은 저장 공간입니다. 계산은 산술 논리 장치인 ALU가 담당합니다.'],
+['RAM',-2,3.9,2.25,blue,'컴퓨터구조','실행 중인 프로그램의 데이터와 송수신 버퍼가 있는 주기억장치입니다. CPU가 값을 읽고 계산 결과를 메모리에 씁니다.','캐시와 가상 주소 변환은 생략했습니다. 송신 버퍼와 수신 버퍼의 값을 비교해 보세요.'],
+['네트워크 카드',3.4,2.6,1.65,mint,'운영체제 × 네트워크','운영체제의 네트워크 스택이 데이터에 UDP와 IP 헤더를 붙입니다. 네트워크 카드가 프레임을 전송하고, 응답이 오면 수신 사실을 운영체제에 알립니다.','이 실험에서는 패킷 손실이 없다고 가정합니다. UDP 자체는 도착을 보장하지 않습니다.'],
+['라우터',8.7,2.3,2.6,pink,'네트워크','라우터는 목적지 IP를 보고 다음 경로를 정합니다. 여기서는 전달할 때마다 TTL을 1씩 줄입니다. 0이 되면 패킷을 버립니다.','요청과 응답은 별도의 패킷입니다. 서버는 응답을 만들 때 새 TTL을 지정합니다.'],
+['서버',8,-4.5,4.2,blue,'네트워크','에코 서버가 UDP 데이터그램에서 B를 읽고 같은 문자를 돌려줍니다. 응답에서는 출발지와 목적지 주소가 서로 바뀝니다.','이 서버는 통신 원리를 보여주는 가상 장치입니다. 외부 서버에 실제 요청을 보내지 않습니다.']]
+let pads=[],tags=[],lights=[]
+stations.forEach(([name,x,z,h,c],i)=>{
+let g=group(scene,x,0,z);pads.push(g)
+floor(x+.22,z+.23,4.44,3.39,0x0a1d31,.042)
+floor(x+.35,z+.34,4.38,3.33,0x14283b,.036)
+box(g,0,.09,0,4.15,.18,3.1,metal);box(g,0,.2,0,4.08,.06,3.03,c,true);box(g,0,.27,0,3.99,.1,2.94,dark)
+lights.push(box(g,0,.36,1.4,3.3,.08,.08,c,true))
+let a=document.createElement('button');a.className='tag';a.style.color=c;a.textContent=name;a.onclick=()=>walkTo(i);$('#labels').append(a);tags.push(a)})
+let pc=pads[0]
+box(pc,0,.45,-.4,2,.25,1,white);box(pc,0,1,-.55,.62,1.3,.5,metal)
+box(pc,0,2.82,-.54,5.35,3.52,.75,white)
+box(pc,0,2.9,-.14,5.05,3.04,.1,0x07162b)
+box(pc,0,2.9,-.075,4.8,2.8,.04,0x143847)
+let smile=group(pc,0,2.98,0),screen=[]
+for(let s of [-1,1])box(smile,s*.55,.21,0,.23,.56,.08,mint,true)
+for(let i=-2;i<=2;i++)box(smile,i*.22,Math.abs(i)==2?-.27:-.49,0,.22,.18,.08,mint,true)
+for(let i=0;i<10;i++)screen.push(box(pc,-1.8+i*.4,1.85,0,.32,.1,.06,mint,true))
+box(pc,-.35,.45,.86,2.8,.16,.97,metal)
+for(let j=0;j<3;j++)for(let i=0;i<10;i++)box(pc,-1.54+i*.265,.57,.55+j*.29,.225,.12,.235,i===9?mint:white)
+box(pc,1.55,.53,.85,.49,.29,.8,white)
+let os=pads[1],cpu=pads[2],ram=pads[3],nic=pads[4],router=pads[5],server=pads[6]
+for(let i=0;i<3;i++){
+box(os,0,.59+i*.5,0,3.1,.42,1.95,metal)
+box(os,0,.72+i*.5,0,3.13,.08,1.97,purple,true)
+for(let j=0;j<=i;j++)box(os,-1.2+j*.35,.52+i*.5,1,.2,.12,.04,white,true)}
+box(cpu,0,.65,0,2.75,.6,2.32,0x172133);box(cpu,0,.98,0,2.42,.1,2.13,gold,true)
+for(let i=0;i<4;i++)for(let j=0;j<3;j++)box(cpu,i*.56-.84,1.12,j*.65-.65,.5,.24,.58,0xffad47)
+for(let s of [-1,1])for(let i=-5;i<=5;i++){
+box(cpu,s*1.55,.51,i*.2,.42,.2,.115,0xe5b461);box(cpu,i*.23,.51,s*1.27,.13,.2,.31,0xe5b461)}
+for(let j=0;j<3;j++){
+box(ram,0,.97,j*.77-.77,3.45,1.19,.19,0x1e7181)
+box(ram,0,1.58,j*.77-.77,3.45,.06,.2,blue,true)
+for(let i=-2;i<=2;i++)box(ram,i*.61,1,j*.77-.63,.5,.73,.14,dark)}
+box(nic,0,.48,0,3.5,.27,2.2,0x206660)
+for(let i=-1;i<=1;i++){box(nic,i,.81,.48,.9,.54,.96,white);box(nic,i,.8,.975,.67,.32,.05,dark);box(nic,i,1,.99,.2,.08,.06,mint,true)}
+box(router,0,.67,0,3.35,.66,1.9,white);box(router,0,.7,.96,3.27,.39,.08,dark)
+for(let s of [-1,1])box(router,s*1.42,1.59,-.68,.15,1.82,.16,metal)
+for(let i=0;i<6;i++){
+box(router,-1.22+i*.47,.69,1.02,.19,.13,.05,pink,true)
+box(server,0,.62+i*.57,0,2.65,.54,2,metal);box(server,0,.62+i*.57,1,2.46,.41,.1,dark)
+for(let j=0;j<5;j++)box(server,-.98+j*.27,.62+i*.57,1.07,.15,.24,.05,0x496581)
+box(server,.9,.62+i*.57,1.07,.32,.12,.04,i%2?blue:mint,true)}
+const steps=[
+[0,'키보드 입력','문자 A가 메모리에 준비됩니다.'],
+[1,'CPU 배정','운영체제가 준비된 앱의 스레드를 선택합니다.'],
+[2,'명령어 인출 · 해독','CPU가 LOAD 명령어를 읽고 해독합니다.'],
+[3,'메모리 읽기','RAM에서 A의 코드 65를 읽어 R1으로 보냅니다.'],
+[2,'덧셈 실행','ALU가 65 + 1을 계산합니다. R1은 이제 66입니다.'],
+[3,'송신 버퍼에 저장','코드 66에 해당하는 문자 B를 저장합니다.'],
+[1,'시스템 호출','앱이 B를 보내고 수신을 기다립니다. CPU는 다른 일을 시작합니다.'],
+[4,'프레임 전송','UDP 데이터그램을 IP 패킷에 담아 링크로 내보냅니다.'],
+[5,'패킷 전달','라우터가 TTL을 64에서 63으로 줄이고 서버로 전달합니다.'],
+[6,'에코 응답','서버가 B를 담은 새 패킷을 만듭니다. TTL은 64입니다.'],
+[5,'응답 전달','라우터가 TTL을 63으로 줄이고 컴퓨터로 응답을 보냅니다.'],
+[4,'네트워크 수신','네트워크 카드가 응답을 수신하고 운영체제에 알립니다.'],
+[3,'수신 버퍼','운영체제가 헤더를 처리하고 B를 앱이 읽을 수 있게 합니다.'],
+[1,'앱 다시 실행','대기하던 스레드를 깨우고 CPU를 다시 배정합니다.'],
+[0,'응답 표시','화면에 B가 표시됐습니다. 한 번의 왕복이 끝났어요.']]
+let letter=group(pc,0,2.94,.01)
+;['1110','1001','1110','1001','1110'].forEach((line,j)=>[...line].forEach((v,i)=>{if(+v)box(letter,(i-1.5)*.34,(2-j)*.34,0,.32,.32,.1,mint,true)}))
+let paths=steps.map(([id],i)=>{
+let a=pads[steps[Math.max(i-1,0)][0]].position,b=pads[id].position
+if(!i)return
+let mid=new T.Vector3(a.x,0,b.z)
+if([6,13].includes(i))mid.set(b.x,0,a.z)
+let bends=[6,13].includes(i)?[new T.Vector3(a.x,0,.25),new T.Vector3(b.x,0,.25)]:[mid]
+let points=[a,...bends,b].map(p=>new T.Vector3(p.x,.13,p.z))
+let path=new T.CurvePath()
+for(let j=1;j<points.length;j++){
+let p=points[j-1],q=points[j];if(p.equals(q))continue
+path.add(new T.LineCurve3(p,q));floor((p.x+q.x)/2,(p.z+q.z)/2,Math.abs(p.x-q.x)||.1,Math.abs(p.z-q.z)||.1,0x38758a,.057)}
+return path})
+const bot=group(scene,-2,0,-2.4),body=group(bot),feet=[]
+box(body,0,.75,0,.77,.78,.56,0xff842c)
+box(body,0,1.39,0,1.08,.87,.87,white)
+box(body,0,1.4,.43,.94,.58,.13,0x0c2036)
+box(body,0,1.96,0,.065,.34,.065,dark);box(body,0,2.14,0,.21,.21,.21,0xff8935,true)
+for(let s of [-1,1]){
+box(body,s*.2,1.43,.51,.11,.24,.04,mint,true)
+box(body,s*.55,1.37,0,.16,.43,.4,0xff842c)
+box(body,s*.49,.76,0,.19,.52,.45,white)
+feet.push(box(bot,s*.24,.26,0,.33,.37,.54,metal))}
+function ring(g,r,c){let mesh=new T.Mesh(new T.RingGeometry(r-.055,r,48),new T.MeshBasicMaterial({color:c}));mesh.rotation.x=-Math.PI/2;mesh.position.y=.085;g.add(mesh);return mesh}
+ring(bot,.78,0xffad5f)
+let signal=group(scene),trail=Array.from({length:7},(_,i)=>box(signal,0,0,0,.36-i*.04,.36-i*.04,.36-i*.04,i?mint:white,true))
+let stage=0,running=true,elapsed=0,duration=4100,inspect=-1,near=-1,map=false,route=[],keys=new Set(),focus=new T.Vector3(),scale=0
+const current=()=>steps[stage][0]
+function info(){
+if(inspect<0)return
+let n=stage,s=stations[inspect]
+$('aside small').textContent=s[5];$('h2').textContent=s[0];$('aside p').textContent=s[6];$('#tip').textContent=s[7]
+$('#info').textContent=(inspect===current()?'● '+steps[n][1]:'장치 상태')+'\n'+[
+'입력  A   →   응답  '+(n===14?'B':'…'),
+'앱  '+(n===0?'준비':n<6||n>=13?'실행':'수신 대기')+'\nCPU  '+(n>=1&&n<6||n>=13?'앱':'다른 작업'),
+'R1  '+(n<3?'—':n===3?'65':n<6?'66':'다른 문맥')+'\nALU  '+(n===4?'65 + 1 = 66':'—'),
+'입력  A   송신  '+(n>=5?'B':'—')+'   수신  '+(n>=12?'B':'—'),
+'송신  '+(n>=7?1:0)+' 프레임   수신  '+(n>=11?1:0)+' 프레임',
+'전달한 패킷  '+(n<8?0:n<10?1:2)+'\n'+([8,10].includes(n)?'TTL  64 → 63':'전달 대기'),
+'수신  '+(n>=9?'B':'—')+'   응답  '+(n>=9?'B':'—')][inspect]}
+function show(){
+let [i,title,text]=steps[stage]
+$('#status small').textContent=(running?'▶ LIVE':stage===14?'✓ DONE':'Ⅱ PAUSED')+'   '+(stage+1)+' / 15   ·  '+stations[i][0]
+$('h3').textContent=title;$('#status p').textContent=text
+$('#bars').replaceChildren(...steps.map((_,j)=>{let d=document.createElement('div');if(j<=stage)d.style.background=mint;return d}))
+$('#run').textContent=(running?'Ⅱ 일시정지':stage===14?'↻ 다시 실행':'▶ 이어보기')+'  Space'
+tags.forEach((a,j)=>{a.textContent=(i===j?'●  ':'')+stations[j][0];a.style.borderWidth=i===j?'2px':'1px'})
+smile.visible=stage!==14;letter.visible=!smile.visible;screen.forEach((o,j)=>o.visible=j<=stage*9/14)
+info()}
+function advance(n){
+stage=Math.min(14,Math.max(0,stage+n));elapsed=0;running=false;show()}
+$('#back').onclick=()=>advance(-1);$('#forward').onclick=()=>advance(1)
+function toggle(){if(stage===14){stage=0;elapsed=0}running=!running;show()}
+function close(){inspect=-1;$('aside').hidden=true}
+function open(i){inspect=i;$('aside').hidden=false;info()}
+function reset(){close();route=[];bot.position.set(-2,0,-2.4);bot.rotation.y=0;stage=elapsed=0;running=true;setMap(false);show()}
+function setMap(v){map=v;$('#view').textContent=(v?'따라가기':'전체 지도')+' M'}
+function valid(x,z){return Math.abs(x)<13.8&&Math.abs(z)<8.3&&pads.every((g,i)=>Math.abs(g.position.x-x)>(i?2.46:2.95)||Math.abs(g.position.z-z)>1.94)}
+function walkTo(i){
+close();setMap(false);route=[]
+let p=bot.position,d=pads[i].position,queue=[],seen=new Set()
+for(let dx of [Math.floor(p.x*2),Math.ceil(p.x*2)])for(let dz of [Math.floor(p.z*2),Math.ceil(p.z*2)])if(valid(dx/2,dz/2))queue.push([dx/2,dz/2,[]])
+for(let j=0;j<queue.length;j++){
+let [x,z,r]=queue[j],key=x+','+z
+if(seen.has(key))continue
+seen.add(key);let next=[...r,{x,z}]
+if(Math.hypot(x-d.x,z-d.z)<3.25){route=next;route.at(-1).id=i;return}
+for(let [a,b] of [[.5,0],[-.5,0],[0,.5],[0,-.5]])if(valid(x+a,z+b))queue.push([x+a,z+b,next])}}
+function action(){if(inspect>=0)close();else if(near>=0)open(near);else walkTo(current())}
+$('#close').onclick=close;$('#action').onclick=action;$('#reset').onclick=reset;$('#view').onclick=()=>setMap(!map);$('#run').onclick=toggle;$('#target').onclick=()=>walkTo(current())
+let codes={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'w',ArrowLeft:'a',ArrowDown:'s',ArrowRight:'d'}
+window.onkeydown=e=>{
+let k=codes[e.code]
+if(k){keys.add(k);route=[];close();e.preventDefault();return}
+let f={BracketLeft:()=>advance(-1),BracketRight:()=>advance(1),Space:toggle,KeyE:action,KeyR:reset,KeyM:()=>setMap(!map),Escape:close}[e.code]
+if(f){e.preventDefault();if(!e.repeat)f()}}
+window.onkeyup=e=>keys.delete(codes[e.code]);window.onblur=()=>keys.clear()
+document.querySelectorAll('#pad button').forEach(a=>{a.onpointerdown=e=>{route=[];close();a.setPointerCapture(e.pointerId);keys.add(a.dataset.key)};a.onlostpointercapture=()=>keys.delete(a.dataset.key)})
+function move(dt,t){
+let p=bot.position,x=+keys.has('d')-keys.has('a'),z=+keys.has('s')-keys.has('w'),step=dt*5.7
+if(route.length){let a=route[0];x=a.x-p.x;z=a.z-p.z;if(Math.hypot(x,z)<=step){step=Math.hypot(x,z);route.shift();if(a.id!=null)open(a.id)}}
+if(!map&&!route.length&&keys.size){let a=x;x=.976*x+.217*z;z=.976*z-.217*a}
+let len=Math.hypot(x,z)
+if(len){
+bot.rotation.y=Math.atan2(x,z)
+x*=step/len;z*=step/len
+if(valid(p.x+x,p.z))p.x+=x
+if(valid(p.x,p.z+z))p.z+=z}
+feet.forEach((o,j)=>o.position.z=len?Math.sin(t*.017+j*Math.PI)*.2:0)
+body.position.y=.055*Math.sin(t*(len?.033:.004))
+let best=3.6;near=-1
+pads.forEach((g,i)=>{let d=g.position.distanceTo(p);if(d<best){best=d;near=i}})
+let label=inspect>=0?'닫기 E':near<0?'신호로 이동 E':stations[near][0]+' 조사 E'
+if($('#action').textContent!==label)$('#action').textContent=label
 }
-const models=nodes.map((g,i)=>{
-let chip=[...g.children],os=new T.Group(),net=new T.Group(),c=colors[i]
-g.add(os,net)
-if(i===2)chip.forEach(m=>os.add(m.clone()))
-else for(let j=0;j<(i===1?2:3);j++){
-let y=.14+j*.28
-box(os,0,y,0,2.5,.24,1.5,0x243b5d)
-box(os,0,y+.1,0,2.5,.04,1.5,c,true)
-box(os,-.4,y+.13,0,1.2,.02,.19,0x11213a)}
-if(i===0){
-box(net,0,.1,0,2.4,.18,1.5,0x497495)
-box(net,0,.69,-.58,2.4,1.28,.16,0x102039)
-box(net,0,.7,-.48,2.2,1.08,.05,c,true)
-for(let j=0;j<3;j++)box(net,0,.2,j*.2,1.9,.04,.13,0x122039)
-}else for(let j=0;j<(i===3?3:1);j++){
-let y=.24+j*.43
-box(net,0,y,0,2.6,.4,1.55,0x385371)
-box(net,0,y,.78,2.45,.31,.05,0x09152a)
-for(let a=0;a<7;a++)box(net,a*.32-1,y,.82,.18,.09,.04,c,true)
-if(i!==3)for(let a of [-1,1])box(net,a,.79,-.6,.09,.94,.09,c)}
-return mode=>{chip.forEach(m=>m.visible=mode===0);os.visible=mode===1;net.visible=mode===2}
-})
-let dot=new T.Mesh(new T.SphereGeometry(.14),new T.MeshBasicMaterial({color:0xffffff}));scene.add(dot)
-let yaw=.43,pitch=.77,zoom=1,drag
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e}
-canvas.onpointermove=e=>{if(drag){yaw-=(e.clientX-drag.clientX)*.009;pitch=T.MathUtils.clamp(pitch+(e.clientY-drag.clientY)*.009,.38,1.5);drag=e}}
-canvas.onlostpointercapture=()=>drag=null
-canvas.onwheel=e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom*Math.exp(-e.deltaY*.001),.65,2)}
-$('#resetView').onclick=()=>{yaw=.43;pitch=.77;zoom=1}
+let halo=ring(scene,2.35,mint)
+let prev=performance.now(),w,h
 function frame(t){
-let w=view.clientWidth,h=view.clientHeight,u=Math.max(14.7/w,9.7/h)/zoom
-if(canvas.clientWidth!==w||canvas.clientHeight!==h)renderer.setSize(w,h)
-cam.left=-(cam.right=w*u/2);cam.bottom=-(cam.top=h*u/2);cam.updateProjectionMatrix()
-cam.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(24);cam.lookAt(0,.55,0)
-let path=rows[k][3],f=(t%2100)/2100*(path.length-1),j=Math.floor(f)
-dot.position.copy(nodes[path[j]].position).lerp(nodes[path[j+1]??path[j]].position,f-j);dot.position.y=.99+Math.sin((f-j)*Math.PI)*.45
-renderer.render(scene,cam)
-nodes.forEach((g,i)=>{let p=g.position.clone();p.y=id===2?1.92:1.32;p.project(cam);Object.assign(tags[i].style,{left:(1+p.x)*50+'%',top:(1-p.y)*50+'%'})})
+let dt=Math.min(.08,(t-prev)/1000);prev=t
+if(w!==innerWidth||h!==innerHeight){w=innerWidth;h=innerHeight;renderer.setSize(w,h);scale=0}
+if(running){elapsed+=dt*1000;if(elapsed>=duration){elapsed=0;stage++;if(stage===14)running=false;show()}}
+move(dt,t)
+let wide=w/h,base=map?Math.max(32/w,22/h):Math.max(13/w,Math.min(25/w,20/h),17/h)
+if(!scale)scale=base
+scale+=(base-scale)*dt*5
+let target=map?new T.Vector3():bot.position.clone().multiplyScalar(wide<1?.94:.68)
+target.y=1.2
+if(inspect>=0&&w>760&&!map)target.x+=scale*135
+focus.lerp(target,Math.min(1,dt*6))
+camera.position.copy(focus).add(new T.Vector3(map?0:6.22,31,28));camera.lookAt(focus)
+camera.left=-(camera.right=w*scale/2);camera.bottom=-(camera.top=h*scale/2);camera.updateProjectionMatrix()
+let f=elapsed/duration,path=paths[stage]
+signal.visible=!!path&&stage!==14&&f<.63
+if(signal.visible)trail.forEach((o,j)=>{o.position.copy(path.getPoint(Math.max(0,Math.min(1,f*1.6-j*.034))));o.position.y=1.6+Math.sin(f*Math.PI)*1.35})
+lights.forEach((o,i)=>o.scale.x=i===current()?2.7+.7*Math.sin(t*.006):.45)
+halo.position.copy(pads[current()].position);halo.position.y=.098;halo.scale.setScalar(1+.04*Math.sin(t*.006))
+renderer.render(scene,camera)
+tags.forEach((a,i)=>{
+let p=pads[i].position.clone();p.y=stations[i][3]+.45;p.project(camera)
+let x=(p.x+1)*w/2,y=(1-p.y)*h/2
+a.style.left=x+'px';a.style.top=y+'px';a.style.visibility=(map&&w<600&&i!==current())||y<52?'hidden':'visible'})
 requestAnimationFrame(frame)}
-function stop(){clearInterval(timer);timer=null;$('#play').textContent='▶ 재생'}
-function go(n,auto=false){
-if(!auto||n===rows.length-1)stop()
-k=n
-let [name,title,desc,path,data]=rows[k]
-$('#count').textContent='STEP 0'+(k+1)+' / 0'+rows.length
-$('#title').textContent=title;$('#desc').textContent=desc
-$('dl').replaceChildren()
-for(let [a,b] of Object.entries(data)){let d=el('div','',null,$('dl'));el('dt',a,null,d);el('dd',b,null,d)}
-$('#steps').replaceChildren()
-rows.forEach((r,i)=>el('button',r[0],()=>go(i),$('#steps')).className=i===k?'selected':'')
-$('#prev').disabled=!k;$('#next').disabled=k===rows.length-1
-tags.forEach((a,i)=>{a.textContent=labs[id][6][i];a.style.color=colors[i];a.style.borderColor=path.includes(i)?colors[i]:'#364861';a.disabled=!rows.some(r=>r[3].includes(i));nodes[i].scale.y=path.includes(i)?1.24:.78})
-tracks.forEach(b=>scene.remove(b));tracks=[]
-path.slice(1).forEach((v,i)=>{let a=nodes[path[i]].position,b=nodes[v].position;tracks.push(box(scene,(a.x+b.x)/2,.07,(a.z+b.z)/2,Math.abs(a.x-b.x)||.08,.06,Math.abs(a.z-b.z)||.08,colors[v],true))})
-}
-function progress(){$('#progress').textContent='퀴즈 완료  '+done.length+' / 3';$('#quiz').textContent=done.includes(id)?'✓ 퀴즈 다시 풀기':'이해도 퀴즈 →'}
-function load(i){
-id=i;models.forEach(show=>show(i));let l=labs[i]
-Array.from($('nav').children).forEach((a,j)=>a.className=i===j?'on':'')
-$('#chapter').textContent='LAB 0'+(i+1)+'   /   '+l[1];$('h1').textContent=l[2];$('#intro').textContent=l[3]
-let s=$('#param');s.replaceChildren();l[5].forEach(v=>el('option',l[4]+' '+v+(i===1?'ms':''),null,s).value=v)
-s.onchange=()=>{rows=l[7](+s.value);go(0)};s.onchange();progress()
-}
-labs.forEach((l,i)=>el('button',l[0],()=>load(i),$('nav')))
-$('#restart').onclick=()=>go(0);$('#prev').onclick=()=>go(k-1);$('#next').onclick=()=>go(k+1)
-$('#play').onclick=()=>{if(timer)return stop();if(k===rows.length-1)go(0);$('#play').textContent='Ⅱ 정지';timer=setInterval(()=>go(k+1,true),4500)}
-$('#close').onclick=()=>$('dialog').close()
-$('#quiz').onclick=()=>{stop();let l=labs[id];$('#q').textContent=l[8];$('#answers').replaceChildren();$('#result').textContent=''
-l[9].forEach((a,i)=>el('button',a,()=>{let ok=i===l[10];$('#result').textContent=ok?'정답입니다! '+l[11]:'다시 생각해 보세요. '+l[11];if(ok&&!done.includes(id)){done.push(id);progress();try{localStorage.csLabDone=JSON.stringify(done)}catch{}}},$('#answers')))
-$('dialog').showModal()}
-load(0);frame(0)
+show();requestAnimationFrame(frame)
