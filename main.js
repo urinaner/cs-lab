@@ -1,6 +1,6 @@
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
-const $=s=>document.querySelector(s),scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,160),renderer=new T.WebGLRenderer({canvas:$('canvas'),antialias:true,alpha:true})
+const $=s=>document.querySelector(s),scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.08,120),renderer=new T.WebGLRenderer({canvas:$('canvas'),antialias:true,alpha:true})
 renderer.setPixelRatio(Math.min(2,devicePixelRatio))
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFShadowMap
@@ -31,27 +31,8 @@ let tex=document.createElement('canvas');tex.width=tex.height=128
 let ctx=tex.getContext('2d'),grad=ctx.createRadialGradient(64,64,0,64,64,64)
 grad.addColorStop(0,'white');grad.addColorStop(.55,'#ffffff50');grad.addColorStop(1,'#ffffff00');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128)
 let aura=new T.CanvasTexture(tex)
-function slab(w,h,d,r,y,c){
-let m=new T.Mesh(new RoundedBoxGeometry(w,h,d,6,r),new T.MeshStandardMaterial({color:c,roughness:.54}))
-m.position.y=y;m.receiveShadow=true;scene.add(m)}
-slab(29,1.55,18,.77,-1.34,0x25234b)
-slab(28.94,1.35,17.94,.66,-1.08,0x6541eb)
-slab(29,1.42,18,.7,-.72,0x242240)
-for(let x=-13;x<=13;x++)for(let z=-8;z<=8;z++)floor(x,z,.034,.034,0x645f93)
-for(let s of [-1,1]){
-for(let j=-7;j<=7;j++)floor(s*13.3,j,.24,.044,0x746ea0)
-for(let j=-12;j<=12;j++)floor(j,s*8,.04,.15,0x746ea0)
-for(let j=0;j<4;j++){
-let x=s*(11.6+j*.22)
-floor(x,0,.045,13,0x514d82)
-for(let k of [-1,1])floor(x-s*1.15,k*(6.5-j*.17),2.34,.045,0x514d82)}}
-for(let i=0;i<260;i++){
-let x=rand()*60-30,z=rand()*46-23
-if(Math.abs(x)<14.5&&Math.abs(z)<9)continue
-let a=.016+rand()*.055
-box(scene,x,rand()*4-2,z,a,a,a,i%4?0x615893:0xc7bbff,true)}
 const stations=[
-['내 컴퓨터',-2,-4.9,5.1,mint,'입출력','키보드 입력을 받은 브라우저가 서버에 짧은 메시지를 보냅니다. 응답이 돌아오면 화면의 아이콘이 바뀝니다.','스페이스바로 통신을 시작하거나 멈춰 보세요.'],
+['내 컴퓨터',-2,-4.9,5.1,mint,'입출력','키보드 입력을 받은 앱가 서버에 짧은 메시지를 보냅니다. 응답이 돌아오면 화면의 아이콘이 바뀝니다.','스페이스바로 통신을 시작하거나 멈춰 보세요.'],
 ['운영체제',-8,-3,2.4,purple,'프로세스 관리','운영체제는 실행할 스레드를 고르고 CPU를 배정합니다. 네트워크 응답을 기다리는 스레드는 잠들고 그동안 다른 작업이 CPU를 씁니다.','블로킹 소켓을 사용하는 예시입니다. 응답이 도착하면 대기 중인 스레드가 다시 실행 가능한 상태가 됩니다.'],
 ['CPU',-8,3.2,1.9,gold,'컴퓨터구조','CPU는 명령어를 가져와 해독하고 실행합니다. 여기서는 메모리에서 읽은 문자 A의 코드 65에 1을 더해 B를 만듭니다.','레지스터는 CPU 안의 작은 저장 공간입니다. 계산은 산술 논리 장치인 ALU가 담당합니다.'],
 ['RAM',-2,3.9,2.25,blue,'컴퓨터구조','실행 중인 프로그램의 데이터와 송수신 버퍼가 있는 주기억장치입니다. CPU가 값을 읽고 계산 결과를 메모리에 씁니다.','캐시와 가상 주소 변환은 생략했습니다. 송신 버퍼와 수신 버퍼의 값을 비교해 보세요.'],
@@ -64,7 +45,7 @@ let g=group(scene,x,0,z);pads.push(g)
 glow(g,0,.085,0,7.3,c,.39)
 box(g,0,.13,0,4.28,.25,3.24,0x14152e);box(g,0,.24,0,4.14,.09,3.1,c,true);box(g,0,.32,0,4.1,.14,3.06,0x45436d)
 lights.push(box(g,0,.4,1.4,3.3,.08,.08,c,true))
-let a=document.createElement('button');a.className='tag';a.style.color=c;a.textContent=name;a.onclick=()=>walkTo(i);$('#labels').append(a);tags.push(a)})
+let a=document.createElement('button');a.className='tag';a.style.color=c;a.textContent=name;a.onclick=()=>open(i);$('#labels').append(a);tags.push(a)})
 let pc=pads[0]
 box(pc,0,.45,-.4,2,.25,1,white);box(pc,0,1,-.55,.62,1.3,.5,metal)
 box(pc,0,2.82,-.54,5.35,3.52,.75,white)
@@ -107,8 +88,8 @@ for(let i=0;i<6;i++)box(router,-.98+i*.39,1.01,0,.105,.04,.67,0xb0acd2)
 for(let j=0;j<2;j++)for(let i=0;i<4;i++)box(nic,-1.19+i*.75,.64,-.68+j*.29,.52,.09,.21,dark)
 for(let j=0;j<4;j++)box(server,0,3.77,-.52+j*.34,1.87,.04,.14,0x423e76)
 const steps=[
-[0,'키보드 입력','문자 A가 메모리에 준비됩니다.'],
-[1,'CPU 배정','운영체제가 준비된 앱의 스레드를 선택합니다.'],
+[0,'키보드 입력','펭귄과 함께 문자 A를 들고 모니터 속으로 들어가세요.'],
+[1,'CPU 배정','운영체제가 준비 큐에서 앱의 스레드를 골라 CPU에 배정합니다.'],
 [2,'명령어 인출 · 해독','CPU가 LOAD 명령어를 읽고 해독합니다.'],
 [3,'메모리 읽기','RAM에서 A의 코드 65를 읽어 R1으로 보냅니다.'],
 [2,'덧셈 실행','ALU가 65 + 1을 계산합니다. R1은 이제 66입니다.'],
@@ -124,34 +105,110 @@ const steps=[
 [0,'응답 표시','화면에 B가 표시됐습니다. 한 번의 왕복이 끝났어요.']]
 let letter=group(pc,0,2.94,.01)
 ;['1110','1001','1110','1001','1110'].forEach((line,j)=>[...line].forEach((v,i)=>{if(+v)box(letter,(i-1.5)*.34,(2-j)*.34,0,.32,.32,.1,mint,true)}))
-let paths=steps.map(([id],i)=>{
-let a=pads[steps[Math.max(i-1,0)][0]].position,b=pads[id].position
-if(!i)return
-let mid=new T.Vector3(a.x,0,b.z)
-if([6,13].includes(i))mid.set(b.x,0,a.z)
-let bends=[6,13].includes(i)?[new T.Vector3(a.x,0,.25),new T.Vector3(b.x,0,.25)]:[mid]
-let points=[a,...bends,b].map(p=>new T.Vector3(p.x,.13,p.z))
-let path=new T.CurvePath()
-for(let j=1;j<points.length;j++){
-let p=points[j-1],q=points[j];if(p.equals(q))continue
-path.add(new T.LineCurve3(p,q));floor((p.x+q.x)/2,(p.z+q.z)/2,Math.abs(p.x-q.x)||.065,Math.abs(p.z-q.z)||.065,0x9590e5,.057)}
-return path})
-const bot=group(scene,-2,0,-2.4),body=group(bot),feet=[]
-box(body,0,.75,0,.77,.78,.56,0xff672d)
-box(body,0,1.39,0,1.08,.87,.87,white)
-box(body,0,1.4,.43,.94,.58,.13,0x0c2036)
-box(body,0,1.96,0,.065,.34,.065,dark);box(body,0,2.14,0,.21,.21,.21,0xff905e,true)
+const V=T.Vector3
+scene.fog=new T.FogExp2(0x1a1742,.044)
+sun.target.position.z=-18;scene.add(sun.target)
+sun.shadow.camera.far=90
+function oval(g,x,y,z,w,h,d,c){
+let m=new T.Mesh(new T.SphereGeometry(1,28,20),new T.MeshStandardMaterial({color:c,roughness:.51}))
+m.scale.set(w,h,d);m.position.set(x,y,z);m.castShadow=true;g.add(m);return m}
+function sign(g,text,x,y,z,c='#ffffff',width=3){
+let canvas=document.createElement('canvas');canvas.width=512;canvas.height=128
+let ctx=canvas.getContext('2d');ctx.font='bold 68px system-ui';ctx.fillStyle=c;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,64,500)
+let tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace
+let m=new T.Mesh(new T.PlaneGeometry(width,width/4),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}))
+m.position.set(x,y,z);g.add(m);return m}
+let penguin=group(scene,0,0,4.8),body=group(penguin),feet=[],wings=[]
+const ink=0x152043,snow=0xfffaff,orange=0xff9325
+oval(body,0,.81,0,.63,.8,.53,ink)
+oval(body,0,.77,.29,.51,.65,.34,snow)
+oval(body,0,1.52,0,.7,.65,.61,ink)
+for(let side of [-1,1]){
+oval(body,side*.232,1.47,.385,.35,.43,.228,snow)
+oval(body,side*.231,1.553,.59,.079,.116,.052,0x090d24)
+oval(body,side*.213,1.596,.636,.026,.035,.016,snow)
+oval(body,side*.377,1.39,.579,.094,.05,.024,0xff9098)
+let wing=group(body,side*.52,1.06,0)
+oval(wing,side*.085,-.29,0,.145,.444,.235,ink);wings.push(wing)
+feet.push(oval(penguin,side*.277,.135,.16,.222,.126,.355,orange))}
+oval(body,0,1.381,.631,.159,.087,.139,orange)
+oval(body,0,1.105,0,.659,.136,.572,0xff5342)
+box(body,.36,.897,.49,.197,.48,.118,0xff5342).rotation.z=.18
+oval(body,0,.52,-.456,.2,.15,.255,ink)
+let shadow=new T.Mesh(new T.PlaneGeometry(2.3,1.5),new T.MeshBasicMaterial({map:aura,transparent:true,color:0x08062a,opacity:.82,depthWrite:false}))
+shadow.rotation.x=-Math.PI/2;scene.add(shadow)
+let data=group(scene),payload=box(data,0,0,0,.69,.69,.69,0x6553dd),A=sign(data,'A',0,0,.355,'white',2.5),B=sign(data,'B',0,0,.355,'white',2.5)
+let wake=Array.from({length:15},(_,i)=>box(scene,0,0,0,.079,.079,.079,i%2?mint:purple,true))
+let board=group(scene)
+box(board,0,-.51,2,19,1,12,0x484068)
+box(board,0,-.53,2,19.04,.06,12.04,purple,true)
+let locations=[[0,0],[-4,-14],[4.2,-21],[-4.2,-23],[3.9,-31],[-4,-48],[0,-67]]
+pads.forEach((g,i)=>{g.position.set(locations[i][0],0,locations[i][1]);if(!i)g.scale.setScalar(1.57)})
+for(let side of [-1,1]){
+let speaker=group(board,side*6,0,.3)
+box(speaker,0,1.55,0,1.68,3.1,1.6,metal)
+for(let j=0;j<2;j++){
+oval(speaker,0,.86+j*1.44,.79,.63,.63,.13,dark)
+oval(speaker,0,.86+j*1.44,.91,.31,.31,.07,j?purple:mint)}
+for(let j=0;j<7;j++)box(board,side*(2.3+j*.36),.02,4,.13,.03,1.6,0x7669a4)}
+let inside=group(scene)
+box(inside,0,-.55,-18,17,1.06,32,0x242444)
+for(let x=-8;x<=8;x++)box(inside,x,.003,-18,.018,.012,32,0x414067,true)
+for(let j=0;j<32;j++)box(inside,0,.003,-j-2,16,.012,.016,0x414067,true)
+function arch(z,text,c){
+for(let side of [-1,1]){
+box(inside,side*5,3,z,.66,6,.75,metal)
+box(inside,side*4.7,3,z+.35,.115,6,.13,c,true)}
+box(inside,0,6,z,10.7,1.15,.81,dark)
+box(inside,0,5.45,z,10.5,.08,.84,c,true)
+sign(inside,text,0,6,z+.43,c,5)}
+arch(-9,'운영체제',purple);arch(-30,'네트워크',mint)
+let jobs=[]
+for(let j=0;j<3;j++){
+let g=group(inside,3.9,0,-13-j*1.65)
+box(g,0,.6,0,3,1.14,1.25,j===0?0x7865ee:0x454468)
+sign(g,['P1  APP','P2','P3'][j],0,.62,.645,'white',2.4);jobs.push(g)}
+sign(inside,'준비 큐',3.9,2.22,-13,purple,3.2)
 for(let s of [-1,1]){
-box(body,s*.2,1.43,.51,.11,.24,.04,mint,true)
-box(body,s*.55,1.37,0,.16,.43,.4,0xff672d)
-box(body,s*.49,.76,0,.19,.52,.45,white)
-feet.push(box(bot,s*.24,.26,0,.33,.37,.54,metal))}
-function ring(g,r,c){let mesh=new T.Mesh(new T.RingGeometry(r-.055,r,48),new T.MeshBasicMaterial({color:c}));mesh.rotation.x=-Math.PI/2;mesh.position.y=.085;g.add(mesh);return mesh}
-ring(bot,.78,0xffad5f)
-let signal=group(scene),trail=Array.from({length:7},(_,i)=>box(signal,0,0,0,.36-i*.04,.36-i*.04,.36-i*.04,i?mint:white,true))
-let spark=glow(scene,0,.14,0,3,mint,1)
-let stage=0,running=true,elapsed=0,duration=4100,inspect=-1,near=-1,map=false,route=[],keys=new Set(),focus=new T.Vector3(),scale=0
-const current=()=>steps[stage][0]
+for(let j=0;j<18;j++){
+let z=-4-j*1.64,x=s*7.7,h=1+rand()*4
+box(inside,x,h/2,z,1.33,h,1.19,0x393563)
+box(inside,x,h,z,1.35,.054,1.22,j%2?purple:blue,true)}
+box(inside,s*1.82,.03,-18,.066,.03,32,purple,true)
+for(let j=0;j<14;j++)box(inside,s*1.57,.036,-4-j*2,.21,.045,.49,0x9484e0,true)}
+let tube=group(scene)
+for(let [z,d,w] of [[-39,12,5],[-48,7,15],[-57,12,5],[-66,9,16]]){
+box(tube,0,-.32,z,w,.61,d,0x242848)
+for(let s of [-1,1])box(tube,s*2,.02,z,.08,.06,d,mint,true)}
+let hoops=[]
+for(let j=0;j<16;j++){
+let z=-33-j*2
+if(z<-44&&z>-52)continue
+let g=group(tube,0,2.45,z)
+let loop=new T.Mesh(new T.TorusGeometry(3.47,.12,8,56),new T.MeshStandardMaterial({color:0x514985}))
+g.add(loop)
+let neon=new T.Mesh(new T.TorusGeometry(3.34,.045,8,56,4.8),new T.MeshBasicMaterial({color:j%3?mint:purple}))
+g.add(neon);hoops.push(g)
+}
+for(let s of [-1,1]){
+for(let j=0;j<3;j++){
+let g=server.clone();g.position.set(s*(3.4+j*2.6),0,-68+j*.7);tube.add(g)}
+for(let j=0;j<24;j++){
+let h=1+rand()*12,x=s*(9+rand()*7),z=-7-j*2.8
+box(scene,x,h/2-4,z,2,h,2,0x25234e)
+for(let k=0;k<3;k++)box(scene,x,h-4-k*.46,z+1.02,1.45,.07,.05,k?0x514d8e:0x846fc8,true)}}
+let starGeo=new T.BufferGeometry(),stars=[]
+for(let j=0;j<1800;j++)stars.push(rand()*70-35,rand()*34-8,-rand()*90)
+starGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3))
+scene.add(new T.Points(starGeo,new T.PointsMaterial({color:0xc0baff,size:.075})))
+const vehicle=group(scene)
+box(vehicle,0,0,0,2.25,.36,2.85,0x494584)
+box(vehicle,0,.16,0,2.28,.06,2.85,mint,true)
+box(vehicle,0,.24,0,2.2,.11,2.76,0x292751)
+sign(vehicle,'UDP',0,0,1.44,mint,1.8)
+const marks=[[0,4.8],[-1.3,-11.8],[1.6,-18.7],[-1.6,-20.7],[1.6,-18.7],[-1.6,-20.7],[-1.25,-15],[1.1,-28.3],[-1,-46],[0,-63],[0,-46],[1.1,-28.3],[-1.6,-20.7],[-1.25,-11.8],[0,4.8]]
+let stage=0,inspect=-1,near=-1,running=true,elapsed=0,keys=new Set(),motion=null,map=false
+const current=()=>steps[stage][0],zone=n=>n===0||n===14?'컴퓨터':n>=7&&n<=11?'네트워크':'운영체제'
 function info(){
 if(inspect<0)return
 let n=stage,s=stations[inspect]
@@ -166,7 +223,7 @@ $('#info').textContent=(inspect===current()?'● '+steps[n][1]:'장치 상태')+
 '수신  '+(n>=9?'B':'—')+'   응답  '+(n>=9?'B':'—')][inspect]}
 function show(){
 let [i,title,text]=steps[stage]
-$('#status small').textContent=stations[i][0]
+$('#status small').textContent=zone(stage)+'  /  '+stations[i][0]
 $('h3').textContent=title;$('#status p').textContent=text
 $('#bars').replaceChildren(...steps.map((_,j)=>{let d=document.createElement('div');if(j<=stage)d.style.background='#a89aff';return d}))
 $('#run').dataset.icon=running?'pause':stage===14?'restart':'play'
@@ -175,78 +232,125 @@ $('#num').textContent=String(stage+1).padStart(2,'0')+' / 15'
 tags.forEach((a,j)=>{a.textContent=stations[j][0];a.classList.toggle('active',i===j);a.style.setProperty('--dot',stations[j][4])})
 smile.visible=stage!==14;letter.visible=!smile.visible;screen.forEach((o,j)=>o.visible=j<=stage*9/14)
 info()}
-function advance(n){
-stage=Math.min(14,Math.max(0,stage+n));elapsed=0;running=false;show()}
-$('#back').onclick=()=>advance(-1);$('#forward').onclick=()=>advance(1)
-function toggle(){if(stage===14){stage=0;elapsed=0}running=!running;show()}
+const p=penguin.position,clamp=T.MathUtils.clamp
+const route=$('#route')
+steps.forEach(([id,name],j)=>{let a=document.createElement('button');a.textContent=(j+1)+'  ·  '+name;a.onclick=()=>travel(j,false);route.append(a)})
+function setMap(v){map=v;route.hidden=!v;$('#view').textContent=v?'돌아가기':'여정 지도';if(v){keys.clear();if(motion)motion.paused=true;close();running=false;show()}}
 function close(){inspect=-1;$('aside').hidden=true}
-function open(i){inspect=i;$('aside').hidden=false;info()}
-function reset(){close();route=[];bot.position.set(-2,0,-2.4);bot.rotation.y=0;stage=elapsed=0;running=true;setMap(false);show()}
-function setMap(v){map=v;$('#view').textContent=v?'돌아가기':'전체 지도'}
-function valid(x,z){return Math.abs(x)<13.8&&Math.abs(z)<8.3&&pads.every((g,i)=>Math.abs(g.position.x-x)>(i?2.46:2.95)||Math.abs(g.position.z-z)>1.94)}
-function walkTo(i){
-close();setMap(false);route=[]
-let p=bot.position,d=pads[i].position,queue=[],seen=new Set()
-for(let dx of [Math.floor(p.x*2),Math.ceil(p.x*2)])for(let dz of [Math.floor(p.z*2),Math.ceil(p.z*2)])if(valid(dx/2,dz/2))queue.push([dx/2,dz/2,[]])
-for(let j=0;j<queue.length;j++){
-let [x,z,r]=queue[j],key=x+','+z
-if(seen.has(key))continue
-seen.add(key);let next=[...r,{x,z}]
-if(Math.hypot(x-d.x,z-d.z)<3.25){route=next;route.at(-1).id=i;return}
-for(let [a,b] of [[.5,0],[-.5,0],[0,.5],[0,-.5]])if(valid(x+a,z+b))queue.push([x+a,z+b,next])}}
-function action(){if(inspect>=0)close();else if(near>=0)open(near);else walkTo(current())}
-$('#close').onclick=close;$('#action').onclick=action;$('#reset').onclick=reset;$('#view').onclick=()=>setMap(!map);$('#run').onclick=toggle;$('#target').onclick=()=>walkTo(current())
+function open(i){if(motion)motion.paused=true;running=false;setMap(false);inspect=i;$('aside').hidden=false;show()}
+function travel(n,auto){
+close();setMap(false);keys.clear()
+let [x,z]=marks[n],end=new V(x,0,z)
+motion={start:p.clone(),end,n,time:0,duration:Math.max(.95,p.distanceTo(end)/6.8)}
+running=auto;elapsed=0;show()
+$('#status small').textContent='이동 중  /  '+stations[steps[n][0]][0]
+$('h3').textContent=p.z>0&&z<0?'컴퓨터 속으로':z>0&&p.z<0?'화면 밖으로':z<-32&&p.z>=-32?'패킷에 탑승':z>-32&&p.z<-32?'운영체제로 복귀':steps[n][1]
+$('#status p').textContent=steps[n][2]}
+function toggle(){
+if(map)setMap(false)
+close()
+if(motion){motion.paused=!motion.paused;running=!motion.paused;show();return}
+if(stage===14){reset();return}
+if(!running&&Math.hypot(p.x-marks[stage][0],p.z-marks[stage][1])>1.5){travel(stage,true);return}
+running=!running;show()}
+function reset(){close();setMap(false);motion=null;stage=elapsed=0;keys.clear();p.set(0,0,4.8);penguin.rotation.y=0;running=true;show()}
+function action(){
+if(inspect>=0){close();return}
+if(motion){toggle();return}
+if(p.z>0&&stage!==14){travel(1,true);return}
+if(stage===14&&p.z>0){reset();return}
+if(near>=0)open(near);else travel(stage,true)}
+function advance(d){travel(clamp((motion?.n??stage)+d,0,14),false)}
+$('#close').onclick=close;$('#action').onclick=action;$('#reset').onclick=reset;$('#view').onclick=()=>setMap(!map);$('#run').onclick=toggle;$('#target').onclick=()=>travel(stage,true)
+$('#back').onclick=()=>advance(-1);$('#forward').onclick=()=>advance(1)
 let codes={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ArrowUp:'w',ArrowLeft:'a',ArrowDown:'s',ArrowRight:'d'}
+function manual(k){if(map)setMap(false);close();running=false;motion=null;keys.add(k);show()}
 window.onkeydown=e=>{
 let k=codes[e.code]
-if(k){keys.add(k);route=[];close();e.preventDefault();return}
-let f={BracketLeft:()=>advance(-1),BracketRight:()=>advance(1),Space:toggle,KeyE:action,KeyR:reset,KeyM:()=>setMap(!map),Escape:close}[e.code]
+if(k){if(!e.repeat)manual(k);e.preventDefault();return}
+let f={BracketLeft:()=>advance(-1),BracketRight:()=>advance(1),Space:toggle,KeyE:action,KeyR:reset,KeyM:()=>setMap(!map),Escape:()=>{close();setMap(false)}}[e.code]
 if(f){e.preventDefault();if(!e.repeat)f()}}
 window.onkeyup=e=>keys.delete(codes[e.code]);window.onblur=()=>keys.clear()
-document.querySelectorAll('#pad button').forEach(a=>{a.onpointerdown=e=>{route=[];close();a.setPointerCapture(e.pointerId);keys.add(a.dataset.key)};a.onlostpointercapture=()=>keys.delete(a.dataset.key)})
-function move(dt,t){
-let p=bot.position,x=+keys.has('d')-keys.has('a'),z=+keys.has('s')-keys.has('w'),step=dt*5.7
-if(route.length){let a=route[0];x=a.x-p.x;z=a.z-p.z;if(Math.hypot(x,z)<=step){step=Math.hypot(x,z);route.shift();if(a.id!=null)open(a.id)}}
-if(!map&&!route.length&&keys.size){let a=x;x=.976*x+.217*z;z=.976*z-.217*a}
-let len=Math.hypot(x,z)
-if(len){
-bot.rotation.y=Math.atan2(x,z)
-x*=step/len;z*=step/len
-if(valid(p.x+x,p.z))p.x+=x
-if(valid(p.x,p.z+z))p.z+=z}
-feet.forEach((o,j)=>o.position.z=len?Math.sin(t*.017+j*Math.PI)*.2:0)
-body.position.y=.055*Math.sin(t*(len?.033:.004))
-let best=3.6;near=-1
-pads.forEach((g,i)=>{let d=g.position.distanceTo(p);if(d<best){best=d;near=i}})
-let label=inspect>=0?'닫기':near<0?'신호 따라가기':stations[near][0]+' 살펴보기'
-if($('#action').textContent!==label)$('#action').textContent=label
-}
-let halo=glow(scene,0,.1,0,9,mint,.55)
-focus.set(-.8,.85,-.9);let prev=performance.now(),w,h
+document.querySelectorAll('#pad button').forEach(a=>{a.onpointerdown=e=>{manual(a.dataset.key);a.setPointerCapture(e.pointerId)};a.onlostpointercapture=()=>keys.delete(a.dataset.key)})
+function valid(x,z){
+let width=z>0?6.8:z<-32&&z>-62&&(z<-51||z>-45)?1.27:6.6
+return !(z>0&&z<3.12)&&Math.abs(x)<width&&z<6.8&&z>-64.6&&pads.every((g,i)=>!i||Math.abs(g.position.x-x)>2.58||Math.abs(g.position.z-z)>2.06)&&!(x>1.8&&x<6&&z<-11.7&&z>-17.6)}
+let prev=performance.now(),w,h,stride=0
 function frame(t){
-let dt=Math.min(.08,(t-prev)/1000);prev=t
-if(w!==innerWidth||h!==innerHeight){w=innerWidth;h=innerHeight;renderer.setSize(w,h);scale=0}
-if(running){elapsed+=dt*1000;if(elapsed>=duration){elapsed=0;stage++;if(stage===14)running=false;show()}}
-move(dt,t)
-let wide=w/h,base=map?Math.max(32/w,22/h):Math.max(13/w,Math.min(28/w,21/h),19/h)
-if(!scale)scale=base
-scale+=(base-scale)*dt*5
-let target=map?new T.Vector3():bot.position.clone().multiplyScalar(wide<1?.94:.39)
-target.y=wide<1?1.8:.85
-if(inspect>=0&&w>760&&!map)target.x+=scale*135
-focus.lerp(target,Math.min(1,dt*6))
-camera.position.copy(focus).add(new T.Vector3(map?0:6.22,31,28));camera.lookAt(focus)
-camera.left=-(camera.right=w*scale/2);camera.bottom=-(camera.top=h*scale/2);camera.updateProjectionMatrix()
-let f=elapsed/duration,path=paths[stage]
-signal.visible=!!path&&stage!==14&&f<.63
-if(signal.visible)trail.forEach((o,j)=>{o.position.copy(path.getPoint(Math.max(0,Math.min(1,f*1.6-j*.034))));o.position.y=1.6+Math.sin(f*Math.PI)*1.35})
-lights.forEach((o,i)=>o.scale.x=i===current()?.78+.18*Math.sin(t*.006):.25)
-halo.position.copy(pads[current()].position);halo.position.y=.098;halo.material.color.set(stations[current()][4]);halo.scale.setScalar(1+.04*Math.sin(t*.006))
-spark.visible=signal.visible;spark.position.copy(trail[0].position);spark.position.y=.15
+let dt=Math.min(.1,(t-prev)/1000);prev=t
+if(w!==innerWidth||h!==innerHeight){w=innerWidth;h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.fov=w<h?61:46;camera.updateProjectionMatrix()}
+let last=p.clone()
+if(!map&&motion&&!motion.paused){
+let m=motion;m.time+=dt
+let f=Math.min(1,m.time/m.duration),u=f*f*(3-2*f)
+p.lerpVectors(m.start,m.end,u)
+if(m.start.z*m.end.z<0)p.x*=clamp(Math.abs(p.z)/5,0,1)
+if(f===1){stage=m.n;motion=null;elapsed=0;running=running&&stage!==14;show()}}
+else if(!map&&!motion&&running){
+elapsed+=dt;if(elapsed>(stage===0?5:3.6))travel(stage+1,true)}
+else if(!map&&!motion&&keys.size){
+let x=+keys.has('d')-keys.has('a'),z=+keys.has('s')-keys.has('w'),speed=(p.z<-32?10:5)*dt/(Math.hypot(x,z)||1)
+if(valid(p.x+x*speed,p.z))p.x+=x*speed
+if(valid(p.x,p.z+z*speed))p.z+=z*speed
+if(p.z<0&&z!==0){
+let candidate=(stage>=10?[13,12,11,10,9]:[1,2,3,7,8,9]).reduce((a,b)=>Math.abs(marks[a][1]-p.z)<Math.abs(marks[b][1]-p.z)?a:b)
+if(Math.abs(p.z-marks[candidate][1])<.5&&candidate!==stage&&Math.abs(p.z-marks[stage][1])>1.3){stage=candidate;elapsed=0;show()}
+}
+if(p.z>0&&p.z<3.7&&z<0){if(Math.abs(p.x)<3.6)travel(1,false);else p.z=3.15}
+if(p.z<0&&p.z>-2&&z>0)travel(14,false)}
+let dx=p.x-last.x,dz=p.z-last.z,speed=Math.hypot(dx,dz),walk=speed>.0001
+let portal=Math.max(0,1-Math.abs(p.z)/4),ride=clamp((-p.z-30)/3,0,1)*clamp((p.z+63)/3,0,1)
+p.y=4.48*Math.sin(portal*1.571)+ride*(.98+.09*Math.sin(t*.004))
+vehicle.visible=ride>0;vehicle.position.set(p.x,p.y-.3,p.z);vehicle.scale.setScalar(ride)
+pc.visible=board.visible=p.z>=0;inside.visible=p.z<0;tube.visible=p.z<0
+$('#flash').style.opacity=Math.pow(portal,5)
+shadow.position.set(p.x,.055,p.z);shadow.visible=!ride
+let angle=walk?Math.atan2(dx,dz):0
+penguin.rotation.y+=Math.atan2(Math.sin(angle-penguin.rotation.y),Math.cos(angle-penguin.rotation.y))*Math.min(1,dt*9)
+stride+=speed*3.8
+let swing=walk&&!ride?Math.sin(stride):0
+body.rotation.z=swing*.15+Math.sin(t*.003)*.027;body.position.y=.07*Math.abs(swing)+.014*Math.sin(t*.004)
+body.rotation.x=ride*.22
+feet.forEach((foot,i)=>{let s=i?1:-1;foot.position.z=.16+s*swing*.21;foot.position.y=.135+Math.max(0,s*swing)*.175;wings[i].rotation.z=s*(.22+.25*Math.abs(swing)+ride*1.05+portal*.84);wings[i].rotation.x=s*swing*.55})
+let n=motion?.n??stage,i=current()
+if(motion&&Math.abs(motion.n-stage)>1){
+let zoneTitle=p.z>=0?'컴퓨터':p.z<-32?'네트워크':'운영체제'
+$('#status small').textContent='여정 지도  /  '+zoneTitle
+$('h3').textContent=stations[steps[n][0]][0]+' 이동 중'
+$('#status p').textContent='선택한 단계에 도착하면 시뮬레이션이 멈춥니다.'
+}
+data.position.set(p.x+1.02,p.y+1.54+Math.sin(t*.004)*.1,p.z)
+data.rotation.z=.09*Math.sin(t*.003);A.visible=(motion&&Math.abs(n-stage)>1?n:stage)<4;B.visible=!A.visible
+wake.forEach((v,j)=>{v.position.set(p.x+1.02+.1*Math.sin(t*.008+j),p.y+1.5-j*.052,p.z+.14*j);v.visible=walk})
+hoops.forEach((g,j)=>g.rotation.z=t*.0006+j*.42)
+let dispatch=stage<1?0:stage===1?clamp(elapsed/3,0,1):stage<6||stage>=13?1:0
+jobs[0].position.set(3.9+Math.sin(dispatch*Math.PI)*.8,dispatch*1.34+Math.sin(dispatch*Math.PI)*1.35,-13-dispatch*8)
+jobs[0].visible=stage<6||stage>=13
+jobs[1].position.z=-14.65+1.65*dispatch
+jobs[2].position.z=-16.3+1.65*dispatch
+if(!motion&&stage>0&&stage<14&&elapsed>0&&elapsed<3.55){
+let phase=elapsed/3.55,amount=Math.sin(Math.PI*phase)**2
+let dest=pads[i].position.clone();dest.y=stations[i][3]+.05
+data.position.lerp(dest,amount);data.position.y+=.65*Math.sin(Math.PI*amount)
+}
+lights.forEach((o,j)=>o.scale.x=j===i?.76+.16*Math.sin(t*.006):.22)
+let outdoor=p.z>=0,portrait=w<h
+let eyeZ=outdoor?(portrait?11:10.1):ride?7:portrait?10:8
+let camX=p.x*.78,lookX=p.x*.72
+if(!walk&&!outdoor&&!ride&&inspect<0)lookX+=(pads[i].position.x-p.x)*.17
+camera.position.set(camX, (outdoor?5.1:ride?3.2:5.6)+portal*1.35,p.z+eyeZ-portal*7.8)
+camera.lookAt(lookX,outdoor?2.15+portal*2.3:ride?1.6:1.14,p.z-(outdoor?2.55:ride?4.6:2.4))
+sun.position.set(-7,16,p.z+5);sun.target.position.z=p.z
 renderer.render(scene,camera)
-tags.forEach((a,i)=>{
-let p=pads[i].position.clone();p.y=stations[i][3]+.76;p.project(camera)
-let x=(p.x+1)*w/2,y=(1-p.y)*h/2
-a.style.left=(w<600?Math.max(43,Math.min(w-43,x)):x)+'px';a.style.top=y+'px';a.style.visibility=(map&&w<600&&i!==current())||y<52||x<0||x>w?'hidden':'visible'})
+near=-1;let best=4.35
+tags.forEach((a,j)=>{
+let g=pads[j],d=g.position.distanceTo(p)
+if(outdoor===(!j)&&d<best){best=d;near=j}
+let pos=g.position.clone();pos.y=(stations[j][3]+.5)*g.scale.y;pos.project(camera)
+let x=(pos.x+1)*w/2,y=(1-pos.y)*h/2
+a.style.left=clamp(x,48,w-48)+'px';a.style.top=y+'px'
+a.style.visibility=outdoor===(!j)&&d<13&&pos.z<1&&x>0&&x<w&&y>(portrait?182:76)&&y<h-100&&!portal?'visible':'hidden'})
+let label=inspect>=0?'닫기':motion?motion.paused?'계속 이동':'이동 멈추기':stage===0&&outdoor?'컴퓨터로 들어가기':stage===14?'다시 여행하기':near>=0?stations[near][0]+' 살펴보기':'신호 따라가기'
+if($('#action').textContent!==label)$('#action').textContent=label
 requestAnimationFrame(frame)}
 show();requestAnimationFrame(frame)

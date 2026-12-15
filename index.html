@@ -23,9 +23,9 @@ small,#num{color:#c5b7ff;font-size:12px;font-weight:650}#num{font:12px monospace
 aside{position:fixed;top:94px;right:3%;padding:24px;width:min(338px,94vw);max-height:68vh;overflow:auto;touch-action:pan-y}h2{margin:9px 0}.row{justify-content:space-between}#info{font:14px/1.8 monospace;color:#75ffda;white-space:pre-line;padding:16px;border-radius:13px;background:#0b0a1a;margin:17px 0}#target{margin-top:15px;background:#6948de}#pad{display:none}
 @media(max-width:960px){#hint{display:none}#status{width:208px;top:77px;padding:13px}h3{font-size:17px;margin-top:5px}}
 @media(pointer:coarse),(max-width:760px){header{top:13px}b{font-size:21px}#brand{width:28px}#view,#reset{font-size:12px;padding:9px}#status{top:67px;width:min(94%,345px);padding:12px 15px}#status p{font-size:12px}#bars{margin-top:9px}aside{top:67px;max-height:calc(100dvh - 200px);width:94vw}#hint{display:none}#pad{display:grid;grid-template-columns:repeat(3,39px);gap:4px;position:fixed;bottom:24px;left:12px}#pad button{padding:0;height:39px;touch-action:none;border-radius:14px}#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}#dock{bottom:14px;left:auto;right:12px;transform:none;flex-direction:column;padding:5px;gap:4px;border-radius:24px}#action{font-size:13px;padding:11px;min-width:145px}#action:before{display:none}.tag{font-size:11px;padding:4px 7px;gap:4px}}
-</style>
-<canvas></canvas><div id=labels></div>
-<header><svg id=brand viewBox="0 0 36 36"><path fill="#cbbdff" d="M18 1 34 10 18 19 2 10Z"/><path fill="#9775ff" d="M2 14 18 23 34 14 34 20 18 29 2 20Z"/><path fill="#6742e5" d="M2 23 18 32 34 23 34 27 18 36 2 27Z"/></svg><b>CS Lab</b><button id=view title="지도 (M)">전체 지도</button><button id=reset aria-label="처음으로" title="처음으로 (R)"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button></header>
+#flash{position:fixed;inset:0;pointer-events:none;background:#c9fff9;opacity:0}#route{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);max-height:70dvh;overflow:auto;padding:18px;width:min(92vw,420px);touch-action:pan-y}#route button{width:100%;margin:4px 0;justify-content:start}#route button:hover{background:#634eb8}</style>
+<canvas></canvas><div id=flash></div><div id=route class=glass hidden></div><div id=labels></div>
+<header><svg id=brand viewBox="0 0 36 36"><path fill="#cbbdff" d="M18 1 34 10 18 19 2 10Z"/><path fill="#9775ff" d="M2 14 18 23 34 14 34 20 18 29 2 20Z"/><path fill="#6742e5" d="M2 23 18 32 34 23 34 27 18 36 2 27Z"/></svg><b>CS Lab</b><button id=view title="지도 (M)">여정 지도</button><button id=reset aria-label="처음으로" title="처음으로 (R)"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button></header>
 <div id=status class=glass aria-live=polite><div class=row><small></small><span id=num></span></div><h3></h3><p></p><div id=bars></div></div>
 <div id=hint><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>　이동　 <kbd>Space</kbd>　재생 / 정지</div>
 <div id=dock class=glass><div id=controls>
@@ -34,4 +34,4 @@ aside{position:fixed;top:94px;right:3%;padding:24px;width:min(338px,94vw);max-he
 <button id=forward aria-label="다음 단계" title="다음 단계 ]"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7Z" fill="currentColor"/></svg></button></div><button id=action></button></div>
 <div id=pad><button data-key=w>▲</button><button data-key=a>◀</button><button data-key=s>▼</button><button data-key=d>▶</button></div>
 <aside class=glass hidden><div class=row><small></small><button id=close>닫기 ×</button></div><h2></h2><p></p><div id=info></div><p id=tip></p><button id=target>현재 신호로 이동 →</button></aside>
-<script src="lab.js?v=orbit2"></script></html>
+<script src="lab.js?v=penguin3"></script></html>
